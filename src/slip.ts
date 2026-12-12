@@ -1,6 +1,9 @@
 import { addToLibrary } from './editor';
 import { PasswordError } from './flatten';
-import { buildIps, checkAmount, EXTRA_LABELS, KINDS, parseIps, toValues, type IpsCode, type SlipValues } from './ips';
+import {
+    buildIps, checkAmount, EXTRA_LABELS, KINDS, parseIps, PAYMENT_BASES, PAYMENT_FORMS, paymentCodeName, toValues,
+    type IpsCode, type SlipValues,
+} from './ips';
 import { drawQr, makeQr, modulesOf, type EcLevel } from './qr-make';
 import { scanImage, scanPdf, type ScannedQr } from './qr-read';
 
@@ -46,14 +49,16 @@ const resetButton = $<HTMLButtonElement>('slip-reset');
 const textBox = $('slip-text');
 const amountError = $('slip-amount-error');
 const amountInput = $<HTMLInputElement>('slip-amount');
+const codeSelect = $<HTMLSelectElement>('slip-code');
+const codeShown = $('slip-code-shown');
+const codeName = $('slip-code-name');
 
-type TextKey = 'payer' | 'purpose' | 'payee' | 'code' | 'currency' | 'amount' | 'account' | 'model' | 'reference';
+type TextKey = 'payer' | 'purpose' | 'payee' | 'currency' | 'amount' | 'account' | 'model' | 'reference';
 
 const inputs: Record<TextKey, HTMLInputElement | HTMLTextAreaElement> = {
     payer: $<HTMLTextAreaElement>('slip-payer'),
     purpose: $<HTMLTextAreaElement>('slip-purpose'),
     payee: $<HTMLTextAreaElement>('slip-payee'),
-    code: $<HTMLInputElement>('slip-code'),
     currency: $<HTMLInputElement>('slip-currency'),
     amount: $<HTMLInputElement>('slip-amount'),
     account: $<HTMLInputElement>('slip-account'),
@@ -118,7 +123,7 @@ function readForm (s: Session): SlipValues
         payer: inputs.payer.value,
         purpose: inputs.purpose.value,
         payee: inputs.payee.value,
-        code: inputs.code.value,
+        code: codeSelect.value,
         currency: inputs.currency.value,
         amount: inputs.amount.value,
         account: inputs.account.value,
@@ -128,6 +133,42 @@ function readForm (s: Session): SlipValues
     };
 }
 
+/** The closed list shows the three digits alone, so what they mean is written under it. */
+function showPaymentCode (): void
+{
+    const code = codeSelect.value;
+    const name = code === '' ? '' : paymentCodeName(code) || 'Није на листи шифара плаћања';
+    codeShown.textContent = code;
+    codeName.textContent = name && `${code} · ${name}`;
+    codeName.hidden = name === '';
+    codeSelect.title = codeName.textContent;
+}
+
+/** Every payment code an IPS code may carry, plus the one already in the code when it is not among them. */
+function fillPaymentCodes (current: string): void
+{
+    const option = (value: string, text: string): HTMLOptionElement =>
+    {
+        const node = el('option', '', text);
+        node.value = value;
+        return node;
+    };
+    codeSelect.replaceChildren(option('', '—'));
+    if (current !== '' && !paymentCodeName(current))
+    {
+        codeSelect.append(option(current, `${current} · није на листи`));
+    }
+    for (const form of Object.keys(PAYMENT_FORMS))
+    {
+        const group = el('optgroup');
+        group.label = `${form}xx · ${PAYMENT_FORMS[form]}`;
+        group.append(...Object.keys(PAYMENT_BASES).map((basis) => option(form + basis, `${form}${basis} · ${PAYMENT_BASES[basis]}`)));
+        codeSelect.append(group);
+    }
+    codeSelect.value = current;
+    showPaymentCode();
+}
+
 function fillForm (s: Session): void
 {
     const values = s.initial;
@@ -135,6 +176,7 @@ function fillForm (s: Session): void
     {
         inputs[key].value = values[key];
     }
+    fillPaymentCodes(values.code);
 
     kindSelect.replaceChildren();
     for (const kind of values.kind in KINDS ? Object.keys(KINDS) : [values.kind, ...Object.keys(KINDS)])
@@ -445,6 +487,8 @@ for (const node of [form, cellInput])
 {
     node.addEventListener('input', () => session && render(session));
 }
+
+codeSelect.addEventListener('input', showPaymentCode);
 
 amountInput.addEventListener('beforeinput', (event) =>
 {

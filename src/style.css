@@ -754,6 +754,48 @@ dialog.qr-popup::backdrop { background: rgba(0, 0, 0, 0.25); }
     resize: none;
 }
 
+/* Shows only the three digits; the list that opens from it carries the descriptions. */
+.slip-pick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.25rem;
+    padding: 6px 8px;
+    font: 600 1rem/1.35 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: #1d1b18;
+    background: #fff;
+    border: 1px solid var(--slip-line);
+}
+
+.slip-pick::after {
+    content: "";
+    border: 5px solid transparent;
+    border-top-color: var(--slip-line);
+    border-bottom-width: 0;
+}
+
+.slip-pick select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font: 0.9375rem/1.35 system-ui, sans-serif;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.slip-pick:focus-within {
+    outline: 2px solid #c2410c;
+    outline-offset: 1px;
+}
+
+.slip-code-name {
+    margin: -8px 0 0;
+    font-size: 0.8125rem;
+    color: #6b3a22;
+}
+
 .slip input { height: 2.25rem; }
 .slip input[readonly] { background: #f6e9dd; }
 #slip-amount { text-align: right; }

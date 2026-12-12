@@ -175,7 +175,10 @@
                     <div class="slip-right">
                         <div class="slip-row">
                             <label class="slip-narrow">шифра плаћања
-                                <input id="slip-code" inputmode="numeric" maxlength="3">
+                                <span class="slip-pick">
+                                    <span id="slip-code-shown" aria-hidden="true"></span>
+                                    <select id="slip-code" aria-describedby="slip-code-name"></select>
+                                </span>
                             </label>
                             <label class="slip-narrow">валута
                                 <input id="slip-currency" readonly tabindex="-1">
@@ -185,6 +188,7 @@
                                        aria-describedby="slip-amount-error">
                             </label>
                         </div>
+                        <p id="slip-code-name" class="slip-code-name" hidden></p>
                         <p id="slip-amount-error" class="slip-error" role="alert" hidden></p>
                         <label>рачун примаоца
                             <input id="slip-account" inputmode="numeric" spellcheck="false">
