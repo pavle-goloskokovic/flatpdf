@@ -416,8 +416,12 @@ export function buildIps (code: IpsCode, initial: SlipValues, now: SlipValues): 
     set('S', now.purpose !== initial.purpose, () => oneLine(now.purpose));
     set('RO', now.model !== initial.model || now.reference !== initial.reference, () =>
     {
-        const reference = tidy(now.reference);
-        return reference === '' ? '' : tidy(now.model) + reference;
+        const model = tidy(now.model);
+        // Under model 97 the code takes digits and letters only; the dashes are just how it is printed.
+        const reference = model === '97'
+            ? tidy(now.reference).replace(/[\s-]/g, '').toUpperCase()
+            : tidy(now.reference);
+        return reference === '' ? '' : model + reference;
     });
     for (const tag of Object.keys(now.extra))
     {
