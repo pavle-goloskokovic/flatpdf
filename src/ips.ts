@@ -463,6 +463,11 @@ export function buildIps (code: IpsCode, initial: SlipValues, now: SlipValues): 
     {
         warnings.push('Payee (прималац) is missing.');
     }
+    // The specification allows them, but a banking app was seen to refuse such a name.
+    if (value('N').includes('"'))
+    {
+        warnings.push('Payee (прималац) has quotation marks ("); some banking apps refuse a name with them, so leave them out if the code is not accepted.');
+    }
     tooLong('N', 'Payee (прималац)', 70);
     tooLong('P', 'Payer (уплатилац)', 70);
     tooLong('S', 'Purpose (сврха уплате)', 35);
